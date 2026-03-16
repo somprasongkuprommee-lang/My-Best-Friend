@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Comprehension: My Best Friend</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f39c12;
+            --bg-color: #f4f7f6;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 { text-align: center; color: var(--primary-color); }
+        
+        .passage-box {
+            background: #eef2f7;
+            padding: 20px;
+            border-left: 5px solid var(--primary-color);
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #fff9f0;
+            border-radius: 10px;
+            border: 1px solid #ffeaa7;
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .question-card {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .question-card:hover { border-color: var(--primary-color); }
+
+        .options { margin-top: 10px; }
+        
+        .option {
+            display: block;
+            padding: 10px;
+            margin: 5px 0;
+            background: #f9f9f9;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .option:hover { background: #e9e9e9; }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover { background: #357abd; }
+
+        .explanation {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        #result {
+            display: none;
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 Exercise: My Best Friend</h1>
+
+    <div class="passage-box">
+        <h3>Reading Material</h3>
+        <p><strong>My Best Friend</strong><br>
+        Tom is my best friend. He is thirteen years old and studies in grade eight at Green School. Tom is tall and friendly. He has short black hair and always smiles. Tom likes many subjects, but his favorite subject is English. He enjoys reading stories and learning new words. Sometimes we practice speaking English together after school. In his free time, Tom likes playing football and listening to music. On weekends, we often go to the park and play sports with our friends. Tom is a good friend because he is kind and helpful. He always helps me with my homework and encourages me when I feel nervous. I am happy to have a friend like Tom.</p>
+    </div>
+
+    <div class="student-info">
+        <input type="text" id="name" placeholder="ชื่อ-นามสกุล" required>
+        <input type="text" id="class" placeholder="ห้อง (เช่น 2/1)" required>
+        <input type="number" id="no" placeholder="เลขที่" required>
+    </div>
+
+    <form id="quizForm">
+        <div id="questionsContainer"></div>
+        <button type="button" onclick="submitQuiz()">ส่งคำตอบและดูเฉลย</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "1. Who is Tom?", a: "B", options: {A: "The writer’s brother", B: "The writer’s best friend", C: "The writer’s teacher", D: "The writer’s cousin"}, exp: "จากประโยคแรก: 'Tom is my best friend.'" },
+        { q: "2. How old is Tom?", a: "C", options: {A: "11", B: "12", C: "13", D: "14"}, exp: "เนื้อหาระบุว่า: 'He is thirteen years old.'" },
+        { q: "3. Where does Tom study?", a: "B", options: {A: "Blue School", B: "Green School", C: "City School", D: "Park School"}, exp: "เนื้อหาระบุว่า: 'studies in grade eight at Green School.'" },
+        { q: "4. What grade is Tom in?", a: "C", options: {A: "Grade 6", B: "Grade 7", C: "Grade 8", D: "Grade 9"}, exp: "ในเรื่องบอกว่าเขาอยู่ 'grade eight' (ม.2)" },
+        { q: "5. What does Tom look like?", a: "A", options: {A: "Tall with short black hair", B: "Short with long hair", C: "Tall with brown hair", D: "Short with black hair"}, exp: "คำบรรยายลักษณะคือ 'Tom is tall... He has short black hair.'" },
+        { q: "6. What is Tom’s favorite subject?", a: "B", options: {A: "Math", B: "English", C: "Science", D: "Art"}, exp: "ระบุชัดเจนว่า: 'his favorite subject is English.'" },
+        { q: "7. What does Tom enjoy reading?", a: "C", options: {A: "Newspapers", B: "Magazines", C: "Stories", D: "Comics"}, exp: "ประโยคบอกว่า: 'He enjoys reading stories.'" },
+        { q: "8. What do the writer and Tom practice together?", a: "C", options: {A: "Writing", B: "Reading", C: "Speaking English", D: "Listening"}, exp: "พวกเขาฝึก 'speaking English together' หลังเลิกเรียน" },
+        { q: "9. When do they practice English?", a: "C", options: {A: "Before school", B: "During class", C: "After school", D: "At night"}, exp: "พวกเขาฝึกซ้อม 'after school' (หลังเลิกเรียน)" },
+        { q: "10. What does Tom do in his free time?", a: "A", options: {A: "Plays football", B: "Watches TV", C: "Sleeps", D: "Studies"}, exp: "งานอดิเรกคือ 'playing football and listening to music.'" },
+        { q: "11. Where do they go on weekends?", a: "C", options: {A: "School", B: "Market", C: "Park", D: "Library"}, exp: "ในวันหยุดสุดสัปดาห์: 'we often go to the park.'" },
+        { q: "12. Why is Tom a good friend?", a: "C", options: {A: "He is rich", B: "He is famous", C: "He is kind and helpful", D: "He is tall"}, exp: "เหตุผลที่เขาเป็นเพื่อนที่ดีคือ 'he is kind and helpful.'" },
+        { q: "13. What does Tom help with?", a: "B", options: {A: "Cooking", B: "Homework", C: "Shopping", D: "Cleaning"}, exp: "เขามักจะช่วย 'helps me with my homework.'" },
+        { q: "14. When does Tom encourage the writer?", a: "B", options: {A: "When the writer is angry", B: "When the writer feels nervous", C: "When the writer is sick", D: "When the writer is tired"}, exp: "เขาให้กำลังใจ 'when I feel nervous' (เวลาที่ผู้เขียนรู้สึกประหม่า)" },
+        { q: "15. The word 'friendly' means ____.", a: "A", options: {A: "kind and nice", B: "angry", C: "quiet", D: "serious"}, exp: "Friendly หมายถึง เป็นกันเอง เป็นมิตร ซึ่งตรงกับ 'kind and nice'" }
+    ];
+
+    function loadQuiz() {
+        const container = document.getElementById('questionsContainer');
+        quizData.forEach((item, index) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = 'question-card';
+            qDiv.innerHTML = `
+                <p><strong>${item.q}</strong></p>
+                <div class="options">
+                    ${Object.entries(item.options).map(([key, value]) => `
+                        <label class="option">
+                            <input type="radio" name="q${index}" value="${key}"> ${key}. ${value}
+                        </label>
+                    `).join('')}
+                </div>
+                <div class="explanation" id="exp${index}"><strong>คำอธิบาย:</strong> ${item.exp}</div>
+            `;
+            container.appendChild(qDiv);
+        });
+    }
+
+    function submitQuiz() {
+        const name = document.getElementById('name').value;
+        if(!name) { alert("กรุณากรอกชื่อก่อนส่งครับ!"); return; }
+
+        let score = 0;
+        quizData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const expDiv = document.getElementById(`exp${index}`);
+            expDiv.style.display = 'block';
+            
+            if(selected && selected.value === item.a) {
+                score++;
+                expDiv.style.background = "#d4edda";
+            } else {
+                expDiv.style.background = "#f8d7da";
+                expDiv.innerHTML = `<strong>ผิด! คำตอบที่ถูกคือ ${item.a}</strong><br>` + expDiv.innerHTML;
+            }
+        });
+
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `คุณ ${name} ได้คะแนน ${score} / ${quizData.length}`;
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    window.onload = loadQuiz;
+</script>
+
+</body>
+</html>
